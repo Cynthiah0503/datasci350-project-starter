@@ -1,9 +1,9 @@
 ---
-title: "Your project title goes here"
+title: "Internet adoption and GDP per capita across countries, 2000 to 2023"
 subtitle: "DATASCI 350: Data Science Computing"
 author:
   - "Cynthia Han"
-  - "Second group member"
+  - "Anwen Zheng"
   - "Third group member"
 date: today
 lang: en-GB
@@ -32,12 +32,15 @@ Aim for 1,500 to 2,500 words, not counting code.
 
 # Research question
 
-State your research question in the first paragraph. Say what you want to
-find out, for which countries, and over which years.
+Over the past two decades, going online has gone from a luxury to a basic utility. Between 2000 and 2023, the typical economy went from just 2 internet users per 100 people to 82, while its GDP per capita grew by roughly two-thirds. Policymakers around the world pour billions into broadband infrastructure assuming that expanding internet access will naturally fuel economic growth. We wanted to look closely at the data to see if that assumption actually holds up across different countries—and where the relationship breaks down.
 
-Then give the reader two or three sentences on why the question is worth
-asking, and one sentence on what you found. A reader who stops here
-should still know what the report says.
+To explore this, we examine 217 economies tracked by the World Bank from 2000 to 2023, comparing internet adoption (the share of the population online) with economic output (GDP per capita in constant 2015 US dollars). Because global economic data is observational rather than a controlled experiment, we cannot prove that internet access directly causes wealth. Instead, we break our investigation into two concrete, descriptive questions that the data can answer directly:
+
+1. Levels: Within any given year, do countries with higher internet adoption also have higher GDP per capita, and how strong is that link?
+
+2. Changes: Over the 24-year period, did the countries that got online the fastest actually experience faster economic growth?
+
+What we found is a striking contrast: in any single year, internet use and income move closely together (with a correlation above 0.75 every year), yet adopting the internet faster over time went hand-in-hand with only slightly faster economic growth (a correlation of just 0.17).
 
 # Data
 
@@ -219,27 +222,8 @@ As shown in @fig-coverage-income, lower-middle-income economies have the highest
 
 Missing data are not evenly distributed across years and income groups. Removing incomplete observations may affect the representation of different economies in the subsequent analyses, which may introduce selection bias.
 
-
-
-
-
-
-
-
-
-
-
-
-
 # Methods
 
-Explain what you did with the data, in plain language, before the code
-shows how you did it.
-
-The rubric does not reward complicated statistics. A careful set of
-descriptive statistics, correctly interpreted, scores better than an
-advanced method used incorrectly. Choose the method that fits your
-question.
 
 # Results
 
