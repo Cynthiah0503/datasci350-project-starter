@@ -2,7 +2,7 @@
 title: "Your project title goes here"
 subtitle: "DATASCI 350: Data Science Computing"
 author:
-  - "First group member"
+  - "Cynthia Han"
   - "Second group member"
   - "Third group member"
 date: today
@@ -41,15 +41,195 @@ should still know what the report says.
 
 # Data
 
-Describe your data. Answer these questions.
+## Data Sources
 
-- Which API did you use, and which indicator or endpoint?
-- Which countries, years, or units does your sample cover?
-- How many rows do you have, and how many values are missing?
+We collected data from the World Bank’s World Development Indicators (WDI) API from 2000 to 2023. We used two indicators:
 
-Say how the data reached this report. The script in `scripts/pull_data.py`
-called the API once and saved the response to `data/raw/`. This report
-reads that saved copy. It never calls the API itself.
+* Internet usage (IT.NET.USER.ZS): the percentage of the population using the Internet.
+* GDP per capita (NY.GDP.PCAP.KD): GDP per person measured in constant 2015 US dollars.
+
+We also collected country metadata, including geographic regions and income groups, from the World Bank Country API.
+
+## Data Processing
+We used scripts/pull_data.py to download the two indicators and scripts/pull_metadata.py to download country metadata. We saved the API responses as JSON and CSV files in data/raw/. We used DuckDB to merge the two indicators by country code and year. We then joined the country metadata and removed aggregate records, such as regional and global totals.
+
+There are two processed datasets: panel_data.csv contains observations after merging and filtering including missing values, and complete_data.csv contains only observations with both indicators available. All of the downstream analyses use the saved local data and do not make new API requests.
+
+We first load the processed panel dataset using DuckDB to inspect its structure.
+```{python}
+import duckdb
+import pandas as pd
+import matplotlib.pyplot as plt
+
+panel = duckdb.sql("""
+    SELECT *
+    FROM 'data/processed/panel_data.csv'
+""").df()
+
+panel.head()
+```
+
+## Data Quality Checks
+We first check whether each economy has 24 annual records covering 2000 to 2023.
+```{python}
+duckdb.sql("""
+    SELECT
+        country_code,
+        COUNT(DISTINCT year) AS years
+    FROM panel
+    GROUP BY country_code
+    HAVING COUNT(DISTINCT year) != 24
+""").df()
+```
+
+The query returns no rows. This confirms that all 217 economies in the processed panel have 24 annual records, resulting in 5208 observations.
+
+We also check for invalid indicator values and duplicate country-year records.
+```{python}
+duckdb.sql("""
+    SELECT
+        COUNT(*) FILTER (
+            WHERE internet_usage < 0 OR internet_usage > 100
+        ) AS invalid_internet,
+        COUNT(*) FILTER (
+            WHERE gdp_per_capita <= 0
+        ) AS invalid_gdp,
+        COUNT(*) - COUNT(DISTINCT (country_code, year))
+            AS duplicate_rows
+    FROM panel
+""").df()
+```
+
+All three counts are zero. No duplicate records, out-of-range Internet usage values, or non-positive GDP per capita values were detected.
+
+## Coverage Audit
+
+### Overall Coverage
+We calculate the overall data completeness rate to determine how much data is available for the subsequent analyses. An observation is considered complete if both indicators are available.
+
+```{python}
+duckdb.sql("""
+    SELECT
+        COUNT(DISTINCT country_code) AS economies,
+        COUNT(DISTINCT year) AS years,
+        COUNT(*) AS total_rows,
+        COUNT(*) - COUNT(internet_usage) AS missing_internet,
+        COUNT(*) - COUNT(gdp_per_capita) AS missing_gdp,
+        COUNT(*) FILTER (
+            WHERE internet_usage IS NOT NULL
+            AND gdp_per_capita IS NOT NULL
+        ) AS complete_rows
+    FROM panel
+""").df()
+```
+
+Of the 5208 observations, 500 have missing Internet usage values and 248 have missing GDP per capita values. After excluding observations with at least one missing indicator, 4604 observations remain. The overall data completeness rate is 88.40%.
+
+### Coverage by Year
+We calculate data completeness for each year to examine whether missing values are concentrated in specific periods.
+
+```{python}
+coverage_year = duckdb.sql("""
+    SELECT
+        year,
+        COUNT(*) AS total_rows,
+        COUNT(*) - COUNT(internet_usage) AS missing_internet,
+        COUNT(*) - COUNT(gdp_per_capita) AS missing_gdp,
+        ROUND(100.0 * COUNT(*) FILTER (
+            WHERE internet_usage IS NOT NULL
+            AND gdp_per_capita IS NOT NULL
+        ) / COUNT(*), 2) AS coverage_pct
+    FROM panel
+    GROUP BY year
+    ORDER BY year
+""").df()
+
+coverage_year
+```
+
+```{python}
+# | label: fig-coverage-year
+# | fig-cap: "Data completeness by year, 2000–2023. Source: World Bank WDI."
+
+plt.figure(figsize=(9, 4))
+
+plt.plot(
+    coverage_year["year"],
+    coverage_year["coverage_pct"],
+    marker="o"
+)
+
+plt.xlabel("Year")
+plt.ylabel("Data completeness (%)")
+plt.title("Data Coverage by Year")
+plt.ylim(0, 100)
+plt.grid(alpha=0.3)
+plt.tight_layout()
+plt.show()
+```
+
+
+As shown in @fig-coverage-year, data completeness varies across years. It reached its highest level in 2015 (92.17%) and its lowest level in 2021 (82.49%). Data completeness declined after 2017, mainly due to an increase in missing Internet usage values.
+
+
+### Coverage by Income Group
+We also calculate data completeness by income group to examine whether economies from different income groups are equally represented in the complete dataset relative to the original panel.
+```{python}
+coverage_income = duckdb.sql("""
+    SELECT
+        income_level,
+        COUNT(DISTINCT country_code) AS economies,
+        COUNT(*) AS total_rows,
+        COUNT(*) - COUNT(internet_usage) AS missing_internet,
+        COUNT(*) - COUNT(gdp_per_capita) AS missing_gdp,
+        ROUND(100.0 * COUNT(*) FILTER (
+            WHERE internet_usage IS NOT NULL
+            AND gdp_per_capita IS NOT NULL
+        ) / COUNT(*), 2) AS coverage_pct
+    FROM panel
+    GROUP BY income_level
+    ORDER BY coverage_pct DESC
+""").df()
+
+coverage_income
+```
+
+
+```{python}
+# | label: fig-coverage-income
+# | fig-cap: "Data completeness by income group. Source: World Bank WDI."
+
+plt.figure(figsize=(8, 4))
+
+plt.bar(
+    coverage_income["income_level"],
+    coverage_income["coverage_pct"]
+)
+
+plt.xlabel("Income group")
+plt.ylabel("Data completeness (%)")
+plt.title("Data Coverage by Income Group")
+plt.ylim(0, 100)
+plt.xticks(rotation=15)
+plt.tight_layout()
+plt.show()
+```
+
+As shown in @fig-coverage-income, lower-middle-income economies have the highest completeness rate (96.37%), followed by upper-middle-income economies (95.20%), then low-income economies (84.17%) and high-income economies (80.62%). 
+
+Missing data are not evenly distributed across years and income groups. Removing incomplete observations may affect the representation of different economies in the subsequent analyses, which may introduce selection bias.
+
+
+
+
+
+
+
+
+
+
+
+
 
 # Methods
 
