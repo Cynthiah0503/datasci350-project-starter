@@ -224,63 +224,70 @@ Missing data are not evenly distributed across years and income groups. Removing
 
 # Methods
 
+**Grouped trends.** For each year and income group we compute the median internet use and median GDP per capita across the economies with data in that year. We use medians to prevent very rich economies would dominating every group mean.
+
+**Log scale for income.** Wherever GDP per capita appears on an axis or in a correlation we use its natural logarithm, so that equal distances mean equal percentage differences: a 1,000-dollar gap between two poor economies counts for more than the same gap between two rich ones. The log also makes the relationship with internet use close to linear.
+
+**Question 1: Levels**. For every year we compute the Pearson correlation between internet use and log GDP per capita across all economies with both values. As a check that does not depend on the log choice, we also compute the rank correlation, the Pearson correlation of the two variables’ ranks.
 
 # Results
 
-::: {.callout-warning}
-## Demo chunk: delete this section and replace it with your own work
+## Research Question 1 : Within any year, internet use and income are strongly associated
 
-Everything between here and the end of this section is example code. It
-exists so that you can build the container and see something render on
-day one. Remove it once your own analysis works.
-:::
-
-The chunk below reads the saved snapshot in `data/raw/`, not the live
-API, and draws one line chart.
-
+###Calculate the correlation coefficient every year: 
 ```{python}
-# | label: fig-demo
-# | fig-cap: "Life expectancy at birth, 2000 to 2023. Source: World Bank."
+complete = panel.dropna(
+    subset=["internet_usage", "gdp_per_capita"]
+).copy()
 
-import duckdb
-import matplotlib.pyplot as plt
+complete["log_gdp"] = complete["gdp_per_capita"].apply(lambda x: __import__("math").log(x))
 
-# Read the saved snapshot. DuckDB runs SQL straight over the CSV file,
-# and .df() hands the result back as a pandas DataFrame. The file is
-# committed to the repository, so this line works on any machine, with
-# or without an internet connection. If you changed OUTPUT_NAME in
-# scripts/pull_data.py, change the file name here as well.
-data = duckdb.sql(
-    "SELECT country, year, value "
-    "FROM 'data/raw/life_expectancy.csv' "
-    "ORDER BY country, year"
-).df()
+for year, data in complete.groupby("year"):
+    r = data["internet_usage"].corr(data["log_gdp"])
+    print(year, round(r, 2))
+```
+### Draw a scatter plot of 2000 and 2023:
+```{python}
+# | label: fig-rq1-scatter
+# | fig-cap: "Internet use and GDP per capita in 2000 and 2023. GDP per capita is shown on a log scale. Source: World Bank WDI."
 
-print(f"Loaded {len(data)} rows covering {data['country'].nunique()} countries.")
+fig, axes = plt.subplots(1, 2, figsize=(10, 4), sharey=True)
 
-# Draw one line per country. groupby splits the table into one smaller
-# table per country, and the loop draws each of them in turn.
-fig, ax = plt.subplots(figsize=(7, 4))
+for ax, year in zip(axes, [2000, 2023]):
+    data = complete[complete["year"] == year]
 
-for country, subset in data.groupby("country"):
-    ax.plot(subset["year"], subset["value"], marker="o", markersize=3, label=country)
+    for group, subset in data.groupby("income_level"):
+        ax.scatter(
+            subset["internet_usage"],
+            subset["gdp_per_capita"],
+            label=group
+        )
 
-ax.set_xlabel("Year")
-ax.set_ylabel("Life expectancy at birth (years)")
-ax.set_title("Life expectancy, 2000 to 2023")
-ax.legend()
-ax.grid(alpha=0.3)
+    r = data["internet_usage"].corr(data["log_gdp"])
+    ax.set_title(f"{year}: r = {r:.2f}")
+    ax.set_xlabel("Internet users (%)")
+    ax.set_xlim(0, 100)
+    ax.set_yscale("log")
+    ax.grid()
 
+axes[0].set_ylabel("GDP per capita (2015 US$, log scale)")
+axes[1].legend(title="Income group")
 plt.tight_layout()
 plt.show()
 ```
+
+This figure answers question 1 for the first and last years. In both, economies with more internet users have higher GDP per capita, and the points form a band rising from lower left to upper right. The correlation with log GDP per capita is 0.75 in 2000 and 0.85 in 2023. The shape of the band changed: in 2000, most economies had fewer than 10 users per 100 people and the association came from a few rich early adopters; by 2023, most were above 50 percent and the rich economies had bunched up against the 100 percent ceiling.
+
+
+###
 
 A short paragraph should follow every figure, saying what the reader
 should take from it. @fig-demo shows life expectancy higher in 2023 than
 in 2000 in all four countries. It fell in 2020 and 2021 in Brazil, India
 and the United States, but not in Nigeria.
 
-Your report needs at least two visualisations. Add the second one here.
+Your report needs at least two visualisations. 
+
 
 # Limitations
 
