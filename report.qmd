@@ -228,13 +228,13 @@ Missing data are not evenly distributed across years and income groups. Removing
 
 **Log scale for income.** Wherever GDP per capita appears on an axis or in a correlation we use its natural logarithm, so that equal distances mean equal percentage differences: a 1,000-dollar gap between two poor economies counts for more than the same gap between two rich ones. The log also makes the relationship with internet use close to linear.
 
-**Question 1: Levels**. For every year we compute the Pearson correlation between internet use and log GDP per capita across all economies with both values. As a check that does not depend on the log choice, we also compute the rank correlation, the Pearson correlation of the two variables’ ranks.
+**Question 1: Levels**. For every year we compute the Pearson correlation between internet use and log GDP per capita across all economies with both values. 
 
 # Results
 
 ## Research Question 1 : Within any year, internet use and income are strongly associated
 
-###Calculate the correlation coefficient every year: 
+### Calculate the correlation coefficient every year: 
 ```{python}
 complete = panel.dropna(
     subset=["internet_usage", "gdp_per_capita"]
@@ -276,10 +276,34 @@ plt.tight_layout()
 plt.show()
 ```
 
-This figure answers question 1 for the first and last years. In both, economies with more internet users have higher GDP per capita, and the points form a band rising from lower left to upper right. The correlation with log GDP per capita is 0.75 in 2000 and 0.85 in 2023. The shape of the band changed: in 2000, most economies had fewer than 10 users per 100 people and the association came from a few rich early adopters; by 2023, most were above 50 percent and the rich economies had bunched up against the 100 percent ceiling.
+@fig-rq1-scatter answers question 1 for the first and last years. In both, economies with more internet users have higher GDP per capita, and the points form a band rising from lower left to upper right. The correlation with log GDP per capita is 0.75 in 2000 and 0.85 in 2023. The shape of the band changed: in 2000, most economies had fewer than 10 users per 100 people and the association came from a few rich early adopters; by 2023, most were above 50 percent and the rich economies had bunched up against the 100 percent ceiling.
 
+### Draw line graph showing correlation between internet use and GDP per capita across economies for 24 years
 
-###
+```{python}
+#| label: fig-correlation
+#| fig-cap: "Pearson correlation between internet use and GDP per capita across economies, 2000–2023. Source: World Bank WDI."
+
+years = []
+pearson = []
+
+for year, data in complete.groupby("year"):
+    years.append(year)
+    pearson.append(data["internet_usage"].corr(data["log_gdp"]))
+
+plt.figure(figsize=(8, 4))
+plt.plot(years, pearson, marker="o")
+
+plt.xlabel("Year")
+plt.ylabel("Pearson correlation")
+plt.title("Internet use and GDP per capita correlation by year")
+plt.ylim(0.5, 1)
+plt.grid()
+plt.tight_layout()
+plt.show()
+```
+@fig-correlation shows a strong positive relationship between internet use and log GDP per capita across economies. The correlation rose from 0.75 in 2000 to a peak of 0.92 in 2015, then declined slightly to 0.85 by 2023. This association does not establish causation. The relationship remains strongly positive. Overall, the figure suggests that internet use and income were closely associated across economies in every year studied. The correlation does not show that internet use caused higher GDP per capita; other factors could influence both.
+
 
 A short paragraph should follow every figure, saying what the reader
 should take from it. @fig-demo shows life expectancy higher in 2023 than
