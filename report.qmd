@@ -4,7 +4,7 @@ subtitle: "DATASCI 350: Data Science Computing"
 author:
   - "Cynthia Han"
   - "Anwen Zheng"
-  - "Third group member"
+  - "Alison Lin"
 date: today
 lang: en-GB
 format:
@@ -304,6 +304,126 @@ plt.show()
 ```
 @fig-correlation shows a strong positive relationship between internet use and log GDP per capita across economies. The correlation rose from 0.75 in 2000 to a peak of 0.92 in 2015, then declined slightly to 0.85 by 2023. This association does not establish causation. The relationship remains strongly positive. Overall, the figure suggests that internet use and income were closely associated across economies in every year studied. The correlation does not show that internet use caused higher GDP per capita; other factors could influence both.
 
+
+## Research Question 2: Over the 24-year period, did the countries that got online the fastest actually experience faster economic growth?
+
+### Calculate internet adoption and economic growth
+```{python}
+df = panel.dropna().copy()
+
+start = df[df["year"] == 2000].set_index("country")
+end = df[df["year"] == 2023].set_index("country")
+
+analysis = pd.DataFrame(index=start.index)
+
+analysis["internet_increase"] = (
+    end["internet_usage"] - start["internet_usage"]
+)
+
+analysis["gdp_growth"] = (
+    (end["gdp_per_capita"] - start["gdp_per_capita"])
+    / start["gdp_per_capita"] * 100
+)
+
+analysis["region"] = start["region"]
+analysis["income_level"] = start["income_level"]
+
+analysis = analysis.dropna()
+
+print(analysis.head())
+```
+
+### Visualize relationship between internet adoption and GDP per capita growth
+```{python}
+#| label: fig-intvgrowth
+#| fig-cap: "Adoption of Internet usage from 2000-2023 vs GDP per capita growth."
+
+import numpy as np
+
+plt.figure(figsize=(8, 6))
+
+plt.scatter(
+    analysis["internet_increase"],
+    analysis["gdp_growth"],
+    alpha=0.6
+)
+
+slope, intercept = np.polyfit(
+    analysis["internet_increase"],
+    analysis["gdp_growth"],
+    1
+)
+
+x = np.linspace(
+    analysis["internet_increase"].min(),
+    analysis["internet_increase"].max(),
+    100
+)
+
+plt.plot(x, slope * x + intercept, color="red",
+         label="Linear trend")
+
+plt.xlabel("Increase in Internet Usage (percentage points)")
+plt.ylabel("GDP per Capita Growth (%)")
+plt.title("Internet Adoption vs. Economic Growth (2000–2023)")
+plt.show()
+```
+@fig-intvgrowth shows a slight positive relationship between internet adoption and GDP per capita growth. This shows that as internet usage increased, GDP per capita also increased. However, this relationship appears to be weak as there are a few strong outliers and lots of variation between countries. Therefore, a pearson correlation coefficient can be used to check whether the relationship between internet adoption and GDP per capita growth is correlated.
+
+### Correlation between internet adoption and GDP growth
+```{python}
+correlation = analysis[
+    ["internet_increase", "gdp_growth"]
+].corr(method="pearson")
+
+print(correlation)
+```
+Although the correlation is positive, its relatively small value suggests that faster internet adoption is only weakly associated with higher economic growth. This indicates that countries that got online faster did not necessarily experience substantially faster economic growth. Other economic and social factors likely play an important role.
+
+### Comparing fastest and slowest internet adopters
+```{python}
+#| label: fig-fastvslowadopters
+#| fig-cap: "Economic growth between how quickly countries adopt Internet usage."
+analysis["adoption_group"] = pd.qcut(
+    analysis["internet_increase"],
+    q=4,
+    labels=[
+        "Slowest adoption",
+        "Moderate adoption",
+        "Fast adoption",
+        "Fastest adoption"
+    ]
+)
+
+print(
+    analysis.groupby("adoption_group", observed=True)["gdp_growth"]
+    .mean()
+)
+
+
+average_growth = analysis.groupby(
+    "adoption_group",
+    observed=True
+)["gdp_growth"].mean()
+
+
+plt.figure(figsize=(9, 5))
+
+plt.bar(
+    average_growth.index.astype(str),
+    average_growth.values
+)
+
+plt.xlabel("Internet Adoption Group")
+plt.ylabel("Average GDP per Capita Growth (%)")
+plt.title("Economic Growth by Internet Adoption Speed")
+plt.xticks(rotation=20)
+plt.grid(axis="y", alpha=0.3)
+
+plt.tight_layout()
+plt.show()
+```
+@fig-fastvslowadopters suggests that countries that experienced faster internet adoption also tended to experience greater economic growth over the 24-year period. The consistent increase across all four adoption groups provides evidence of a positive association between internet adoption and economic growth.
 
 A short paragraph should follow every figure, saying what the reader
 should take from it. @fig-demo shows life expectancy higher in 2023 than
