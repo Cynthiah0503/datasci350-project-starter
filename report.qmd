@@ -230,6 +230,8 @@ Missing data are not evenly distributed across years and income groups. Removing
 
 **Question 1: Levels**. For every year we compute the Pearson correlation between internet use and log GDP per capita across all economies with both values. 
 
+**Question 2: Changes**. We calculate the change in internet adoption by finding the difference in a country's internet usage and the precentage growth of GDP per capita between 2000 and 2023. The Pearson correlation coefficient was used to investigate the relationship between internet adoption and economic growth. Countries were also split into groups based on how quickly they adopted internet usage to find if speed of internet adoption affects economic
+
 # Results
 
 ## Research Question 1 : Within any year, internet use and income are strongly associated
@@ -401,21 +403,21 @@ print(
 )
 
 
-average_growth = analysis.groupby(
+median_growth = analysis.groupby(
     "adoption_group",
     observed=True
-)["gdp_growth"].mean()
+)["gdp_growth"].median()
 
 
 plt.figure(figsize=(9, 5))
 
 plt.bar(
-    average_growth.index.astype(str),
-    average_growth.values
+    median_growth.index.astype(str),
+    median_growth.values
 )
 
 plt.xlabel("Internet Adoption Group")
-plt.ylabel("Average GDP per Capita Growth (%)")
+plt.ylabel("Median GDP per Capita Growth (%)")
 plt.title("Economic Growth by Internet Adoption Speed")
 plt.xticks(rotation=20)
 plt.grid(axis="y", alpha=0.3)
