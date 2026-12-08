@@ -5,6 +5,7 @@ author:
   - "Cynthia Han"
   - "Anwen Zheng"
   - "Alison Lin"
+  - "Alyssa Chai"
 date: today
 lang: en-GB
 format:
@@ -40,7 +41,7 @@ To explore this, we examine 217 economies tracked by the World Bank from 2000 to
 
 2. Changes: Over the 24-year period, did the countries that got online the fastest actually experience faster economic growth?
 
-What we found is a striking contrast: in any single year, internet use and income move closely together (with a correlation above 0.75 every year), yet adopting the internet faster over time went hand-in-hand with only slightly faster economic growth (a correlation of just 0.17).
+What we found is a striking contrast: in any single year, internet use and income move closely together (with a correlation above 0.75 every year), yet adopting the internet faster over time went hand-in-hand with only slightly faster economic growth (a correlation of just 0.20).
 
 # Data
 
@@ -427,42 +428,44 @@ plt.show()
 ```
 @fig-fastvslowadopters suggests that countries that experienced faster internet adoption also tended to experience greater economic growth over the 24-year period. The consistent increase across all four adoption groups provides evidence of a positive association between internet adoption and economic growth.
 
-A short paragraph should follow every figure, saying what the reader
-should take from it. @fig-demo shows life expectancy higher in 2023 than
-in 2000 in all four countries. It fell in 2020 and 2021 in Brazil, India
-and the United States, but not in Nigeria.
+# Synthesis of Findings
+Our two research questions show different sides of the relationship between internet adoption and economic development. In RQ1, we found a strong positive correlation between internet usage and log GDP per capita across economies within the same year. The correlation was 0.75 in 2000 and increased to 0.85 in 2023. This suggests that economies with higher internet usage generally also have higher income levels.
 
-Your report needs at least two visualisations. 
+However, RQ2 shows a much weaker relationship when we look at changes over time. The correlation between increases in internet usage and GDP per capita growth from 2000 to 2023 was approximately 0.20. Although the fastest internet adopters had higher average economic growth than the slowest adopters, there was still considerable variation across economies.
+
+These findings are not necessarily contradictory because the two research questions measure different things. RQ1 compares income levels across economies, while RQ2 compares changes within economies over time. Economies with high internet usage may already have strong economic conditions, but increasing internet usage alone does not necessarily lead to faster economic growth.
 
 
 # Limitations
 
-Be honest about what your data and your method cannot tell you.
+There are several limitations to our analysis.
 
-Useful things to write about:
+First, missing data may affect our results. Out of 5,208 country-year observations, only 4,604 had complete information for both internet usage and GDP per capita. Data completeness also varied across years and income groups. Since we excluded incomplete observations, some economies may be underrepresented in our analysis, which could introduce selection bias.
 
-- Country-years with no measurement, and what dropping them does to your
-  comparison.
-- Indicators that measure something narrower than their name suggests.
-- Correlations you cannot read as causal, and why.
+Second, our analysis is based on observational data, so we cannot establish causation. Even though internet usage and GDP per capita are positively correlated, this does not mean that increasing internet access directly causes economic growth. Other factors, such as education, infrastructure, government policies, and existing economic development, may influence both variables.
+
+Third, our indicators do not capture every aspect of economic development or internet access. Internet usage measures the percentage of people using the internet, but it does not tell us about connection quality, affordability, or how people use the internet. Similarly, GDP per capita does not fully represent income inequality or overall living standards.
+
+Finally, our long-run analysis compares values from 2000 and 2023. This allows us to examine overall changes, but it does not capture economic fluctuations or changes in internet adoption during the years between these two endpoints. Future research could use more detailed panel data methods to better understand these changes.
 
 # Conclusion
 
-Answer the question you asked at the top. Say what you found, and say
-what you would need in order to go further.
+Our analysis found that internet adoption and GDP per capita are strongly associated across economies, but the relationship between increasing internet adoption and long-run economic growth is much weaker.
+
+The results suggest that internet access is closely connected to economic development, but expanding internet usage alone may not be enough to explain differences in economic growth across countries.
+
+To investigate this relationship further, future research could include additional factors such as education, infrastructure, and investment, and use panel regression methods to examine how internet adoption relates to economic growth over time. This would provide a more complete understanding of the relationship between digital development and economic outcomes.
 
 # Use of AI
 
-State how your group used AI tools. Name each tool. Say which parts of
-the work it touched, for example drafting code, debugging an error, or
-editing prose.
-
-Every group member must be able to explain any part of this submission.
+Our group used ChatGPT as a supporting tool during the project for tasks such as checking code, troubleshooting errors, and reviewing the clarity of written explanations. The final code, results, and interpretations were reviewed by group members.
 
 # Contribution statement
 
-Say who did what. One or two sentences per person is enough.
+Cynthia Han — Data Pipeline & Coverage Audit: Collected and processed the World Bank data, checked data quality, and analyzed missing data and coverage.
 
-- First group member: wrote the pull script, cleaned the data.
-- Second group member: built the figures, wrote the results section.
-- Third group member: set up the container, edited the final report.
+Anwen Zheng — RQ1, Cross-sectional Levels: Analyzed the relationship between internet usage and GDP per capita across economies and created the related figures.
+
+Alison Lin — RQ2, Long-run Changes: Analyzed changes in internet adoption and economic growth between 2000 and 2023, including the correlation and adoption-group comparison.
+
+Alyssa Chai — Limitations, Synthesis & Reproducibility: Combined the main findings, discussed the limitations, wrote the conclusion, and checked whether the project could be reproduced using Docker.
